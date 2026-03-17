@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎵 Music Playlist Manager</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     APP LAYOUT
+═══════════════════════════════════════════════════════════════ -->
+<div class="app-container">
+
+  <!-- ── LEFT SIDEBAR ────────────────────────────────────────── -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <i class="fas fa-music"></i>
+      <span>MusicFlow</span>
+    </div>
+
+    <ul class="nav-menu">
+      <li class="nav-item active" data-section="home">
+        <i class="fas fa-home"></i><span>Home</span>
+      </li>
+      <li class="nav-item" data-section="search">
+        <i class="fas fa-search"></i><span>Search</span>
+      </li>
+      <li class="nav-item" data-section="favorites">
+        <i class="fas fa-heart"></i><span>Liked Songs</span>
+      </li>
+      <li class="nav-item" data-section="upload">
+        <i class="fas fa-upload"></i><span>Upload Song</span>
+      </li>
+    </ul>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-header">
+        <span>YOUR PLAYLISTS</span>
+        <button class="btn-icon" id="btnNewPlaylist" title="New Playlist">
+          <i class="fas fa-plus"></i>
+        </button>
+      </div>
+      <ul class="playlist-list" id="playlistList">
+        <!-- Dynamic playlists injected here -->
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ── MAIN CONTENT ─────────────────────────────────────────── -->
+  <main class="main-content">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-nav">
+        <button class="btn-icon" id="btnBack"><i class="fas fa-chevron-left"></i></button>
+        <button class="btn-icon" id="btnForward"><i class="fas fa-chevron-right"></i></button>
+      </div>
+      <div class="search-bar" id="searchBarContainer">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search songs, artists, albums…" />
+      </div>
+      <div class="topbar-right">
+        <div class="user-avatar"><i class="fas fa-user"></i></div>
+      </div>
+    </div>
+
+    <!-- ── SECTION: HOME ──────────────────────────────────────── -->
+    <section class="content-section active" id="section-home">
+      <div class="section-header">
+        <h1>🎵 All Songs</h1>
+        <div class="header-actions">
+          <button class="btn-primary" id="btnShuffleAll">
+            <i class="fas fa-random"></i> Shuffle All
+          </button>
+          <button class="btn-outline" id="btnPlayAll">
+            <i class="fas fa-play"></i> Play All
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats bar -->
+      <div class="stats-bar" id="statsBar">
+        <div class="stat-item">
+          <i class="fas fa-music"></i>
+          <span id="totalSongs">0</span> Songs
+        </div>
+        <div class="stat-item">
+          <i class="fas fa-heart"></i>
+          <span id="totalFavorites">0</span> Liked
+        </div>
+        <div class="stat-item">
+          <i class="fas fa-list"></i>
+          <span id="totalPlaylists">0</span> Playlists
+        </div>
+      </div>
+
+      <!-- Songs Table -->
+      <div class="songs-table-container">
+        <table class="songs-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Title</th>
+              <th>Artist</th>
+              <th>Album</th>
+              <th>Genre</th>
+              <th>Playlist</th>
+              <th><i class="fas fa-clock"></i></th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="songsList">
+            <!-- Songs injected dynamically -->
+          </tbody>
+        </table>
+        <div class="empty-state" id="emptyHome">
+          <i class="fas fa-music"></i>
+          <h3>No songs yet</h3>
+          <p>Upload your first song to get started!</p>
+          <button class="btn-primary" onclick="showSection('upload')">
+            <i class="fas fa-upload"></i> Upload Song
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SECTION: SEARCH ────────────────────────────────────── -->
+    <section class="content-section" id="section-search">
+      <div class="section-header">
+        <h1>🔍 Search</h1>
+      </div>
+      <div class="search-container">
+        <div class="search-input-big">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchInputBig"
+                 placeholder="What do you want to listen to?" />
+        </div>
+      </div>
+      <div id="searchResults">
+        <div class="empty-state">
+          <i class="fas fa-search"></i>
+          <h3>Search for something</h3>
+          <p>Find your favorite songs, artists, or albums</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SECTION: FAVORITES ─────────────────────────────────── -->
+    <section class="content-section" id="section-favorites">
+      <div class="favorites-hero">
+        <div class="favorites-hero-icon">
+          <i class="fas fa-heart"></i>
+        </div>
+        <div class="favorites-hero-text">
+          <p>PLAYLIST</p>
+          <h1>Liked Songs</h1>
+          <p id="favCount">0 songs</p>
+        </div>
+      </div>
+      <div class="header-actions" style="padding: 0 24px 16px;">
+        <button class="btn-primary" id="btnPlayFavorites">
+          <i class="fas fa-play"></i> Play
+        </button>
+        <button class="btn-outline" id="btnShuffleFavorites">
+          <i class="fas fa-random"></i> Shuffle
+        </button>
+      </div>
+      <div class="songs-table-container">
+        <table class="songs-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Title</th>
+              <th>Artist</th>
+              <th>Album</th>
+              <th>Playlist</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="favoritesList">
+          </tbody>
+        </table>
+        <div class="empty-state" id="emptyFavorites">
+          <i class="fas fa-heart"></i>
+          <h3>No liked songs yet</h3>
+          <p>Save songs you like by clicking the heart icon</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SECTION: UPLOAD ────────────────────────────────────── -->
+    <section class="content-section" id="section-upload">
+      <div class="section-header">
+        <h1>📤 Upload Song</h1>
+      </div>
+      <div class="upload-container">
+
+        <!-- Drop Zone -->
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-zone-content">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <h3>Drag & Drop your audio file here</h3>
+            <p>or click to browse</p>
+            <p class="small-text">Supports: MP3, WAV, OGG, FLAC, M4A, AAC (max 50MB)</p>
+            <input type="file" id="fileInput" accept="audio/*" hidden />
+            <button class="btn-primary" onclick="document.getElementById('fileInput').click()">
+              <i class="fas fa-folder-open"></i> Choose File
+            </button>
+          </div>
+        </div>
+
+        <!-- File Preview -->
+        <div class="file-preview" id="filePreview" style="display:none;">
+          <div class="file-preview-icon">
+            <i class="fas fa-file-audio"></i>
+          </div>
+          <div class="file-preview-info">
+            <span id="previewFileName">file.mp3</span>
+            <span id="previewFileSize" class="text-muted">0 MB</span>
+          </div>
+          <button class="btn-icon" id="btnRemoveFile" title="Remove file">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <!-- Upload Form -->
+        <form class="upload-form" id="uploadForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label><i class="fas fa-music"></i> Song Title *</label>
+              <input type="text" id="uploadTitle" placeholder="e.g., Blinding Lights" />
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-user"></i> Artist</label>
+              <input type="text" id="uploadArtist" placeholder="e.g., The Weeknd" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label><i class="fas fa-compact-disc"></i> Album</label>
+              <input type="text" id="uploadAlbum" placeholder="e.g., After Hours" />
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-tag"></i> Genre</label>
+              <select id="uploadGenre">
+                <option value="">Select Genre</option>
+                <option value="Pop">Pop</option>
+                <option value="Rock">Rock</option>
+                <option value="Hip-Hop">Hip-Hop</option>
+                <option value="Jazz">Jazz</option>
+                <option value="Classical">Classical</option>
+                <option value="Electronic">Electronic</option>
+                <option value="R&B">R&B</option>
+                <option value="Country">Country</option>
+                <option value="Reggae">Reggae</option>
+                <option value="Blues">Blues</option>
+                <option value="Metal">Metal</option>
+                <option value="Folk">Folk</option>
+                <option value="General">General</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label><i class="fas fa-list"></i> Add to Playlist</label>
+              <div class="playlist-input-group">
+                <select id="uploadPlaylist">
+                  <option value="">Select or type a playlist name</option>
+                </select>
+                <input type="text" id="uploadNewPlaylist"
+                       placeholder="Or create new playlist…" />
+              </div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-primary btn-upload" id="btnUpload" disabled>
+              <i class="fas fa-upload"></i> Upload Song
+            </button>
+          </div>
+
+          <!-- Upload Progress -->
+          <div class="upload-progress" id="uploadProgress" style="display:none;">
+            <div class="progress-bar-container">
+              <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <span id="progressText">Uploading…</span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ── SECTION: PLAYLIST VIEW ─────────────────────────────── -->
+    <section class="content-section" id="section-playlist">
+      <div class="playlist-hero">
+        <div class="playlist-hero-icon" id="playlistHeroIcon">
+          <i class="fas fa-list-music"></i>
+        </div>
+        <div class="playlist-hero-text">
+          <p>PLAYLIST</p>
+          <h1 id="playlistHeroTitle">Playlist Name</h1>
+          <p id="playlistHeroCount">0 songs</p>
+        </div>
+      </div>
+      <div class="header-actions" style="padding: 0 24px 16px;">
+        <button class="btn-primary" id="btnPlayPlaylist">
+          <i class="fas fa-play"></i> Play
+        </button>
+        <button class="btn-outline" id="btnShufflePlaylist">
+          <i class="fas fa-random"></i> Shuffle
+        </button>
+      </div>
+      <div class="songs-table-container">
+        <table class="songs-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Title</th>
+              <th>Artist</th>
+              <th>Album</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="playlistSongsList"></tbody>
+        </table>
+        <div class="empty-state" id="emptyPlaylist">
+          <i class="fas fa-list"></i>
+          <h3>Playlist is empty</h3>
+          <p>Upload songs and assign them to this playlist</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     BOTTOM PLAYER BAR
+═══════════════════════════════════════════════════════════════ -->
+<div class="player-bar" id="playerBar">
+
+  <!-- Now Playing Info -->
+  <div class="player-info">
+    <div class="player-cover" id="playerCover">
+      <i class="fas fa-music"></i>
+    </div>
+    <div class="player-meta">
+      <div class="player-title" id="playerTitle">No song playing</div>
+      <div class="player-artist" id="playerArtist">–</div>
+    </div>
+    <button class="btn-icon heart-btn" id="playerFavBtn" title="Like">
+      <i class="fas fa-heart"></i>
+    </button>
+  </div>
+
+  <!-- Player Controls -->
+  <div class="player-controls">
+    <div class="control-buttons">
+      <button class="btn-icon control-btn" id="btnShuffle" title="Shuffle">
+        <i class="fas fa-random"></i>
+      </button>
+      <button class="btn-icon control-btn" id="btnPrev" title="Previous">
+        <i class="fas fa-step-backward"></i>
+      </button>
+      <button class="btn-icon play-pause-btn" id="btnPlayPause" title="Play/Pause">
+        <i class="fas fa-play"></i>
+      </button>
+      <button class="btn-icon control-btn" id="btnNext" title="Next">
+        <i class="fas fa-step-forward"></i>
+      </button>
+      <button class="btn-icon control-btn" id="btnRepeat" title="Repeat">
+        <i class="fas fa-redo"></i>
+      </button>
+    </div>
+    <div class="progress-container">
+      <span class="time-label" id="currentTime">0:00</span>
+      <div class="progress-track" id="progressTrack">
+        <div class="progress-fill" id="progressFill"></div>
+        <div class="progress-thumb" id="progressThumb"></div>
+      </div>
+      <span class="time-label" id="totalTime">0:00</span>
+    </div>
+  </div>
+
+  <!-- Volume Controls -->
+  <div class="player-volume">
+    <button class="btn-icon control-btn" id="btnQueue" title="Queue">
+      <i class="fas fa-list"></i>
+    </button>
+    <button class="btn-icon control-btn" id="btnVolume" title="Volume">
+      <i class="fas fa-volume-up"></i>
+    </button>
+    <div class="volume-track">
+      <div class="volume-fill" id="volumeFill" style="width:80%"></div>
+      <input type="range" id="volumeSlider" min="0" max="100" value="80"
+             class="volume-slider" />
+    </div>
+  </div>
+
+  <!-- Hidden Audio Element -->
+  <audio id="audioPlayer" preload="metadata"></audio>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════════════════════════ -->
+
+<!-- New Playlist Modal -->
+<div class="modal-overlay" id="modalNewPlaylist">
+  <div class="modal">
+    <div class="modal-header">
+      <h2><i class="fas fa-list"></i> Create Playlist</h2>
+      <button class="btn-icon" onclick="closeModal('modalNewPlaylist')">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Playlist Name</label>
+        <input type="text" id="newPlaylistName" placeholder="My Awesome Playlist" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('modalNewPlaylist')">Cancel</button>
+      <button class="btn-primary" id="btnCreatePlaylist">
+        <i class="fas fa-plus"></i> Create
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Song Modal -->
+<div class="modal-overlay" id="modalEditSong">
+  <div class="modal">
+    <div class="modal-header">
+      <h2><i class="fas fa-edit"></i> Edit Song</h2>
+      <button class="btn-icon" onclick="closeModal('modalEditSong')">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editSongId" />
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" id="editTitle" />
+      </div>
+      <div class="form-group">
+        <label>Artist</label>
+        <input type="text" id="editArtist" />
+      </div>
+      <div class="form-group">
+        <label>Album</label>
+        <input type="text" id="editAlbum" />
+      </div>
+      <div class="form-group">
+        <label>Genre</label>
+        <input type="text" id="editGenre" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('modalEditSong')">Cancel</button>
+      <button class="btn-primary" id="btnSaveEdit">
+        <i class="fas fa-save"></i> Save
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Move to Playlist Modal -->
+<div class="modal-overlay" id="modalMovePlaylist">
+  <div class="modal">
+    <div class="modal-header">
+      <h2><i class="fas fa-list"></i> Move to Playlist</h2>
+      <button class="btn-icon" onclick="closeModal('modalMovePlaylist')">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="moveSongId" />
+      <div class="form-group">
+        <label>Select Playlist</label>
+        <select id="movePlaylistSelect"></select>
+      </div>
+      <div class="form-group">
+        <label>Or New Playlist Name</label>
+        <input type="text" id="moveNewPlaylistName" placeholder="New playlist name…" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('modalMovePlaylist')">Cancel</button>
+      <button class="btn-primary" id="btnConfirmMove">
+        <i class="fas fa-check"></i> Move
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="modalDelete">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h2><i class="fas fa-trash"></i> Delete Song</h2>
+      <button class="btn-icon" onclick="closeModal('modalDelete')">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p>Are you sure you want to delete <strong id="deleteSongName"></strong>?</p>
+      <p class="text-muted">This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('modalDelete')">Cancel</button>
+      <button class="btn-danger" id="btnConfirmDelete">
+        <i class="fas fa-trash"></i> Delete
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Queue Modal -->
+<div class="modal-overlay" id="modalQueue">
+  <div class="modal">
+    <div class="modal-header">
+      <h2><i class="fas fa-list"></i> Queue</h2>
+      <button class="btn-icon" onclick="closeModal('modalQueue')">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <ul class="queue-list" id="queueList"></ul>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">
+  <i class="fas fa-check-circle"></i>
+  <span id="toastMessage">Done!</span>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
